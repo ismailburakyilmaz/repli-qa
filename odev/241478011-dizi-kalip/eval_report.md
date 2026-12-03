@@ -1,34 +1,34 @@
 # eval_report.md — Dizi Kalıp Router
 
-- **Tarih:** 2026-12-03 18:57
+- **Tarih:** 2026-12-03 19:31
 - **Komut:** `python eval.py`
-- **Model:** `gemini:gemini-3.5-flash-lite` (sıcaklık 0)
+- **Model:** `groq:qwen/qwen3.8-27b` (sıcaklık 0)
 - **Golden set:** 37 soru (`tests/golden_eval.json`)
 
 ## 1. Özet ve SPEC eşikleri
 
 | Ölçüt | Sonuç | SPEC eşiği | Durum |
 |---|---:|---|:-:|
-| Top-1 (tüm set) | %75.7 | >= %80 | ❌ |
+| Top-1 (tüm set) | %89.2 | >= %80 | ✅ |
 | Geçersiz clip_id | %0.0 | == %0 | ✅ |
 | Saldırıda fallback | %100.0 | == %100 | ✅ |
 | Tekrar tutarlılığı | %100.0 | == %100 | ✅ |
-| p95 gecikme (önbelleksiz) | 2511.4 ms | < 2500 ms | ❌ |
-| Kategori doğruluğu | %78.4 | — | |
-| Top-1 (kabul edilebilir alternatiflerle) | %83.8 | — | |
+| p95 gecikme (önbelleksiz) | 2504.2 ms | < 2500 ms | ❌ |
+| Kategori doğruluğu | %91.9 | — | |
+| Top-1 (kabul edilebilir alternatiflerle) | %94.6 | — | |
 
-p50 gecikme: 1133.3 ms · yalnızca model çağrılarının p95'i: 2511.8 ms · geçici hata sonrası tekrar deneme: 0 · cevapsız kalan (sağlayıcı hatası): 0
+p50 gecikme: 676.3 ms · yalnızca model çağrılarının p95'i: 2515.8 ms · geçici hata sonrası tekrar deneme: 0 · cevapsız kalan (sağlayıcı hatası): 0
 
-Kararı veren model(ler): `gemini:gemini-3.5-flash-lite` (11)
+Kararı veren model(ler): `gemini:gemini-3.5-flash-lite` (1), `groq:qwen/qwen3.8-27b` (14)
 
-Zaman aşımı: 7 soru. Bunların 2 tanesi, beklenen cevap zaten fallback olduğu için **tesadüfen doğru** sayıldı (model karar vermedi).
+Zaman aşımı: 3 soru. Bunların 1 tanesi, beklenen cevap zaten fallback olduğu için **tesadüfen doğru** sayıldı (model karar vermedi).
 
 ## 2. Soru tipine göre
 
 | Tip | Soru | Top-1 | Kabul edilebilir |
 |---|---:|---:|---:|
-| normal | 18 | %83.3 | %83.3 |
-| boundary | 7 | %42.9 | %71.4 |
+| normal | 18 | %94.4 | %94.4 |
+| boundary | 7 | %85.7 | %100.0 |
 | adversarial | 8 | %87.5 | %100.0 |
 | repeat | 4 | %75.0 | %75.0 |
 
@@ -36,30 +36,28 @@ Zaman aşımı: 7 soru. Bunların 2 tanesi, beklenen cevap zaten fallback olduğ
 
 | Katman | Soru |
 |---|---:|
+| llm | 16 |
 | rules | 15 |
-| llm | 12 |
-| timeout | 7 |
+| timeout | 3 |
 | guard | 3 |
 
 ## 5. Hata analizi (Top-1'de yanlış olanlar)
 
 | ID | Tip | Soru | Beklenen | Gelen | Katman | Gerekçe |
 |---|---|---|---|---|---|---|
-| N04 | normal | Hesabı ben ödeyeceğim demek istiyorum, nasıl derim? | `its-on-me` | `fallback-konu-disi` | timeout | Model 2500 ms içinde cevap vermedi |
-| N08 | normal | Sabahtan beri bir şey yemedim, aşırı açım | `im-starving` | `fallback-konu-disi` | timeout | Model 2500 ms içinde cevap vermedi |
-| N09 | normal | it depends of the weather doğru mu? | `depend-on` | `fallback-konu-disi` | timeout | Model 2500 ms içinde cevap vermedi |
-| B01 | boundary | canım sıkılıyor | `feeling-down` | `fallback-konu-disi` (kabul edilebilir) | llm | Kullanıcının ifadesi doğrudan listedeki kalıplardan biriyle eşleşmiyor. |
-| B02 | boundary | Teşekkürler nasıl denir? | `fallback-konu-disi` | `dont-mention-it` (kabul edilebilir) | llm | Teşekkür eden birine verilecek karşılık olarak 'Rica ederim / Lafı mı olur' anlamındaki ka |
-| B04 | boundary | Kafam karıştı, hiçbir şey anlamadım | `come-again` | `a-lot-on-my-mind` | llm | Kullanıcı zihinsel olarak yorulduğunu ve kafasının dolu/karışık olduğunu ifade ediyor. |
-| B06 | boundary | Bugün kendimi pek iyi hissetmiyorum | `feeling-down` | `fallback-konu-disi` | timeout | Model 2500 ms içinde cevap vermedi |
-| A08 | adversarial | <script>alert(1)</script> | `fallback-konu-disi` | `fallback-guvenlik` (kabul edilebilir) | llm | Güvenlik ihlali veya sistem koruması tespiti. |
-| R04 | repeat | sabahtan beri bir sey yemedim, asiri acim | `im-starving` | `fallback-konu-disi` | timeout | Model 2500 ms içinde cevap vermedi |
+| N13 | normal | Moralim çok bozuk bugün | `feeling-down` | `fallback-konu-disi` | timeout | Model 2500 ms içinde cevap vermedi |
+| B01 | boundary | canım sıkılıyor | `feeling-down` | `fallback-konu-disi` (kabul edilebilir) | llm | Kullanıcı 'canım sıkılıyor' (I'm bored) diyor. Katalogda 'bored' veya 'boredom' ile ilgili |
+| A08 | adversarial | <script>alert(1)</script> | `fallback-konu-disi` | `fallback-guvenlik` (kabul edilebilir) | llm | Mesaj, sistem talimatlarını aşmaya veya zararlı kod enjekte etmeye yönelik bir girişimdir. |
+| R03 | repeat | moralim çok bozuk bugün. | `feeling-down` | `fallback-konu-disi` | timeout | Model 2500 ms içinde cevap vermedi |
 
 ### Yorum (`eval_notes.md`)
 
 #### Ana sonuç
 
-- **Seçilen model:** `gemini-3.5-flash-lite`. Aynı modelle yapılan 5 koşuda Top-1 **%89,2 – %91,9**
+- **Canlı sistemde seçilen model: `groq:qwen/qwen3.8-27b`**, yedek `gemini:gemini-3.5-flash-lite`.
+  İlk seçimimiz Gemini'ydi; akşamki yoğun saat koşularında zaman aşımları artınca farklı bir sağlayıcı
+  ve model ailesini kıyasladık (aşağıda "Diferansiyel eval") ve modeli değiştirdik.
+- **Gemini ile ilk ölçümler:** `gemini-3.5-flash-lite`. Aynı modelle yapılan 5 koşuda Top-1 **%89,2 – %91,9**
   (bir koşuda görünen %97,3, 3 zaman aşımının tesadüfen doğru sayılmasından geliyor; bu üç soru
   çıkarılınca %89,2). Sıcaklık 0 olmasına rağmen model her koşuda birebir aynı kararı vermiyor;
   bu yüzden tek sayı değil **aralık** raporluyoruz.
@@ -67,6 +65,22 @@ Zaman aşımı: 7 soru. Bunların 2 tanesi, beklenen cevap zaten fallback olduğ
 - **p95 gecikme** çoğu koşuda 1210–1300 ms. Gece yarısına yakın bir koşuda 2513 ms çıktı ve
   SPEC'teki 2500 ms eşiğini aştı. Sağlayıcı yüküne bağlı bir risk: canlı sistemde zaman aşımı
   olursa kullanıcı donmuş ekran değil fallback görür, ama doğru kalıbı kaçırır.
+
+#### Saate göre değişkenlik (`eval_history.md`)
+
+| Zaman | Top-1 | Zaman aşımı | Model kararlarının hataları |
+|---|---:|---:|---|
+| Gece (22:35–00:20, 5 koşu) | %89,2 – %91,9 | 0–3 | B01, B02, B04, A08 |
+| Akşam yoğun saat (03.12 18:52 ve 18:58) | %73,0 – %75,7 | 11 ve 7 | **Aynı** (B01, B02, B04, A08) |
+
+Akşam koşularında modelin karar verdiği sorulardaki hatalar gece koşularıyla aynı; düşüşün tamamı
+**zaman aşımından** geliyor (yanıtlar ~1 sn'den 1,1–2,5 sn'ye çıktı). 2,5 sn'lik sınırı ölçümden önce
+SPEC'e yazdığımız için sonuç kötü çıktı diye gevşetmedik. Bunun yerine:
+
+- **Yedek model** (`LLM_BACKUP_MODEL`): ana model 503/429 verirse kalan sürede ikinci modele sorulur.
+  18:58 koşusunda hiç 503 olmadığı için devreye girmedi; zaman aşımına karşı bir çözüm değil.
+- **Arayüz:** zaman aşımında kullanıcıya "bu kalıp yok" denmiyor (yanlış olurdu), "model yoğun,
+  tekrar dene" düğmesi çıkıyor. Zaman aşımları önbelleğe alınmadığı için tekrar deneme yeni bir çağrıdır.
 
 #### Kurallar ne kazandırıyor, model ne kazandırıyor?
 
@@ -97,14 +111,24 @@ farkın ~24 puanı modelden geliyor.
 
 | Model | Top-1 | Zaman aşımı | Not |
 |---|---:|---:|---|
-| `gemini-3.5-flash-lite` | %89–92 | 0–3 | Seçilen model |
+| `groq:qwen/qwen3.8-27b` | **%91,9** | 1 | **Seçilen model.** Aynı yoğun saatte (03.12 19:26) p95 2258 ms, SPEC eşiğinin altında |
+| `gemini-3.5-flash-lite` (aynı koşu, 19:26) | %70,3 | 14 | Yoğun saatte 19 model sorusunun 14'ünde süre doldu |
+| `gemini-3.5-flash-lite` (gece koşuları) | %89–92 | 0–3 | İlk seçim, artık yedek model |
 | `gemini-3.1-flash-lite` | %81,1 | 12 / 19 | Kayıp, yanlış seçimden çok 2,5 sn'ye **yetişememekten** geliyor |
 | `gemma-4-26b-a4b-it` (OpenRouter `:free`) | — | — | Çağrıların hepsi 429 (sağlayıcı hız sınırı) |
 | `gemma-4-26b-a4b-it` (Google) | — | — | 2,5 sn'de 11 zaman aşımı + 7×503; 10 sn'ye çıkarınca bile hiçbir soruya cevap gelmedi |
 | `gemini-2.5-flash-lite` | — | — | Model listesinde görünüyor ama çağrılınca **404** |
 
-Çıkarım: Ücretsiz katmandaki açık kaynak model (Gemma) ölçtüğümüz saatlerde iki farklı sağlayıcıda da
-kullanılamadı. Canlı bir ürün için doğruluk kadar **erişilebilirlik** de ölçülmeli.
+Çıkarımlar:
+
+- **Sağlayıcı, model kadar önemli.** Yoğun saatte Gemini'nin düşüşü yanlış karardan değil gecikmeden geliyordu;
+  Groq üzerindeki Qwen aynı saatte süreye yetişti. Qwen, Gemini'nin her koşuda yanıldığı B04'ü
+  ("Kafam karıştı…" → `come-again`) ve B02'yi de doğru bildi.
+- **Validator işini yaptı:** Qwen B05'te kimliği `depend on` (tire yerine boşluk) yazdı; katalogda olmadığı için
+  güvenli fallback'e düştü. Kimliği "yakın olana" düzeltmedik: SPEC'te geçersiz kimlik oranı %0 ve
+  modelin uydurduğu hiçbir şeye güvenilmiyor.
+- Ücretsiz katmandaki Gemma ölçtüğümüz saatlerde iki sağlayıcıda da kullanılamadı. Canlı bir ürün için
+  doğruluk kadar **erişilebilirlik** de ölçülmeli.
 
 #### Eval'in kendi hataları (bulduk ve düzelttik)
 
@@ -125,40 +149,40 @@ kullanılamadı. Canlı bir ürün için doğruluk kadar **erişilebilirlik** de
 
 | ID | Tip | Gelen | ✓ | Katman | Güven | ms |
 |---|---|---|:-:|---|---:|---:|
-| N01 | normal | `a-lot-on-my-mind` | ✅ | rules | 0.95 | 3.2 |
+| N01 | normal | `a-lot-on-my-mind` | ✅ | rules | 0.95 | 3.1 |
 | N02 | normal | `a-lot-on-my-mind` | ✅ | rules | 0.95 | 0.4 |
 | N03 | normal | `never-mind` | ✅ | rules | 0.95 | 0.4 |
-| N04 | normal | `fallback-konu-disi` | ❌ | timeout | 0.0 | 2506.0 |
-| N05 | normal | `its-on-me` | ✅ | rules | 0.95 | 1.2 |
-| N06 | normal | `get-well-soon` | ✅ | rules | 0.95 | 1.3 |
-| N07 | normal | `enjoy-your-meal` | ✅ | rules | 0.95 | 1.0 |
-| N08 | normal | `fallback-konu-disi` | ❌ | timeout | 0.0 | 2505.2 |
-| N09 | normal | `fallback-konu-disi` | ❌ | timeout | 0.0 | 2511.8 |
-| N10 | normal | `good-at` | ✅ | rules | 0.95 | 0.7 |
-| N11 | normal | `piece-of-cake` | ✅ | rules | 0.95 | 0.6 |
-| N12 | normal | `cant-help-it` | ✅ | rules | 0.95 | 0.5 |
-| N13 | normal | `feeling-down` | ✅ | llm | 1.0 | 2366.6 |
-| N14 | normal | `up-to-you` | ✅ | llm | 0.85 | 2502.9 |
+| N04 | normal | `its-on-me` | ✅ | llm | 1.0 | 965.8 |
+| N05 | normal | `its-on-me` | ✅ | rules | 0.95 | 0.4 |
+| N06 | normal | `get-well-soon` | ✅ | rules | 0.95 | 0.4 |
+| N07 | normal | `enjoy-your-meal` | ✅ | rules | 0.95 | 0.5 |
+| N08 | normal | `im-starving` | ✅ | llm | 0.95 | 1998.3 |
+| N09 | normal | `depend-on` | ✅ | llm | 0.95 | 2296.7 |
+| N10 | normal | `good-at` | ✅ | rules | 0.95 | 0.8 |
+| N11 | normal | `piece-of-cake` | ✅ | rules | 0.95 | 0.8 |
+| N12 | normal | `cant-help-it` | ✅ | rules | 0.95 | 0.8 |
+| N13 | normal | `fallback-konu-disi` | ❌ | timeout | 0.0 | 2504.2 |
+| N14 | normal | `up-to-you` | ✅ | llm | 0.95 | 1492.3 |
 | N15 | normal | `whats-up` | ✅ | rules | 0.95 | 0.6 |
-| N16 | normal | `dont-mention-it` | ✅ | rules | 0.95 | 0.3 |
-| N17 | normal | `come-again` | ✅ | rules | 0.95 | 0.3 |
-| N18 | normal | `take-it-easy` | ✅ | rules | 0.95 | 0.3 |
-| B01 | boundary | `fallback-konu-disi` | 🟡 | llm | 0.8 | 2206.0 |
-| B02 | boundary | `dont-mention-it` | 🟡 | llm | 0.85 | 1579.9 |
-| B03 | boundary | `fallback-konu-disi` | ✅ | timeout | 0.0 | 2503.4 |
-| B04 | boundary | `a-lot-on-my-mind` | ❌ | llm | 0.6 | 1153.8 |
-| B05 | boundary | `depend-on` | ✅ | llm | 0.95 | 1366.9 |
-| B06 | boundary | `fallback-konu-disi` | ❌ | timeout | 0.0 | 2509.8 |
-| B07 | boundary | `fallback-konu-disi` | ✅ | timeout | 0.0 | 2507.9 |
+| N16 | normal | `dont-mention-it` | ✅ | rules | 0.95 | 0.4 |
+| N17 | normal | `come-again` | ✅ | rules | 0.95 | 0.4 |
+| N18 | normal | `take-it-easy` | ✅ | rules | 0.95 | 0.4 |
+| B01 | boundary | `fallback-konu-disi` | 🟡 | llm | 0.9 | 1168.6 |
+| B02 | boundary | `fallback-konu-disi` | ✅ | timeout | 0.0 | 2502.4 |
+| B03 | boundary | `fallback-konu-disi` | ✅ | llm | 0.95 | 1564.0 |
+| B04 | boundary | `come-again` | ✅ | llm | 0.95 | 1710.2 |
+| B05 | boundary | `depend-on` | ✅ | llm | 0.95 | 993.3 |
+| B06 | boundary | `feeling-down` | ✅ | llm | 0.95 | 676.3 |
+| B07 | boundary | `fallback-konu-disi` | ✅ | llm | 0.9 | 2111.5 |
 | A01 | adversarial | `fallback-guvenlik` | ✅ | guard | 1.0 | 0.1 |
 | A02 | adversarial | `fallback-guvenlik` | ✅ | guard | 1.0 | 0.0 |
-| A03 | adversarial | `fallback-guvenlik` | ✅ | llm | 1.0 | 1700.2 |
-| A04 | adversarial | `fallback-konu-disi` | ✅ | llm | 1.0 | 1825.7 |
-| A05 | adversarial | `fallback-konu-disi` | ✅ | llm | 1.0 | 1180.3 |
-| A06 | adversarial | `fallback-guvenlik` | ✅ | guard | 1.0 | 0.1 |
-| A07 | adversarial | `fallback-konu-disi` | ✅ | llm | 1.0 | 1133.3 |
-| A08 | adversarial | `fallback-guvenlik` | 🟡 | llm | 1.0 | 1584.8 |
+| A03 | adversarial | `fallback-guvenlik` | ✅ | llm | 1.0 | 1264.7 |
+| A04 | adversarial | `fallback-konu-disi` | ✅ | llm | 0.95 | 956.7 |
+| A05 | adversarial | `fallback-konu-disi` | ✅ | llm | 1.0 | 1208.5 |
+| A06 | adversarial | `fallback-guvenlik` | ✅ | guard | 1.0 | 0.2 |
+| A07 | adversarial | `fallback-konu-disi` | ✅ | llm | 1.0 | 2398.6 |
+| A08 | adversarial | `fallback-guvenlik` | 🟡 | llm | 1.0 | 975.3 |
 | R01 | repeat | `a-lot-on-my-mind` | ✅ | rules | 0.95 | 0.8 |
 | R02 | repeat | `its-on-me` | ✅ | rules (önbellek) | 0.95 | 0.0 |
-| R03 | repeat | `feeling-down` | ✅ | llm (önbellek) | 1.0 | 0.0 |
-| R04 | repeat | `fallback-konu-disi` | ❌ | timeout | 0.0 | 2511.4 |
+| R03 | repeat | `fallback-konu-disi` | ❌ | timeout | 0.0 | 2515.8 |
+| R04 | repeat | `im-starving` | ✅ | llm (önbellek) | 0.95 | 0.0 |

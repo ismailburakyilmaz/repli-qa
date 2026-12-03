@@ -23,7 +23,7 @@ PREFERRED = ("qwen", "llama", "mistral", "gemma", "deepseek")
 
 
 def get(url, headers=None):
-    req = urllib.request.Request(url, headers=headers or {})
+    req = urllib.request.Request(url, headers={"User-Agent": "dizi-kalip/1.0", **(headers or {})})
     with urllib.request.urlopen(req, timeout=15) as r:
         return json.loads(r.read().decode("utf-8"))
 
@@ -70,7 +70,25 @@ def gemini():
         print("  gemini:" + n)
 
 
+def groq():
+    print("\n== Groq ==")
+    key = os.environ.get("GROQ_API_KEY", "")
+    if not key or key.startswith("buraya"):
+        print("  ! GROQ_API_KEY .env içinde yok")
+        return
+    try:
+        data = get("https://api.groq.com/openai/v1/models", {"Authorization": f"Bearer {key}"})["data"]
+    except urllib.error.HTTPError as e:
+        print(f"  ! Anahtar reddedildi (HTTP {e.code}). .env'deki anahtarı kontrol et.")
+        return
+    print("  Anahtar çalışıyor ✓")
+    skip = ("whisper", "tts", "guard", "embed", "vision")
+    for m in sorted(x["id"] for x in data if not any(k in x["id"] for k in skip))[:15]:
+        print("  groq:" + m)
+
+
 if __name__ == "__main__":
     openrouter()
     gemini()
+    groq()
     print("\nBu listeden birer tane seçip bana yaz (anahtarları değil, sadece model adlarını).")

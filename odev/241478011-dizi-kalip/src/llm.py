@@ -1,4 +1,4 @@
-"""Hafif LLM katmanı (OpenRouter veya Gemini). Model metin YAZMAZ, katalogdan kimlik SEÇER.
+"""Hafif LLM katmanı (OpenRouter, Gemini veya Groq). Model metin YAZMAZ, katalogdan kimlik SEÇER.
 
 Dış bağımlılık yok: yalnızca Python standart kütüphanesi (urllib).
 Testlerde bu modülün yerine sahte (fake) bir fonksiyon verilir; böylece
@@ -11,6 +11,9 @@ import re
 import time
 import urllib.error
 import urllib.request
+
+USER_AGENT = "dizi-kalip/1.0 (YZM301 repli-qa)"
+
 
 class LLMError(Exception):
     """Modelden kullanılabilir bir cevap alınamadı."""
@@ -51,7 +54,9 @@ Yalnızca şu JSON'u döndür, başka hiçbir şey yazma:
 
 def parse_json(text: str) -> dict:
     """Modelin cevabından ilk JSON nesnesini çıkarır (```json bloklarına da dayanıklı)."""
-    m = re.search(r"\{.*\}", text or "", re.DOTALL)
+    # Düşünen modeller (Qwen3 vb.) cevaptan önce <think>...</think> yazabilir; onu atla.
+    text = re.sub(r"<think>.*?(</think>|$)", "", text or "", flags=re.DOTALL)
+    m = re.search(r"\{.*\}", text, re.DOTALL)
     if not m:
         raise LLMError("Model cevabında JSON yok")
     try:
@@ -67,6 +72,7 @@ PROVIDERS = {
     # sağlayıcı: (OpenAI uyumlu uç nokta, anahtarın ortam değişkeni)
     "openrouter": ("https://openrouter.ai/api/v1/chat/completions", "OPENROUTER_API_KEY"),
     "gemini": ("https://generativelanguage.googleapis.com/v1beta/openai/chat/completions", "GEMINI_API_KEY"),
+    "groq": ("https://api.groq.com/openai/v1/chat/completions", "GROQ_API_KEY"),
 }
 DEFAULT_MODEL = "openrouter:qwen/qwen-2.5-7b-instruct:free"
 
@@ -134,10 +140,17 @@ def _call(spec: str, user_text: str, clips: list[dict], timeout_s: float) -> dic
         "max_tokens": 150,
         "messages": build_messages(name, build_prompt(clips), user_text),
     }
+    if provider == "groq" and "qwen3" in name:
+        # Groq'ta Qwen3'ün düşünme metnini cevaptan ayır; sadece son cevap (JSON) gelsin
+        body["reasoning_format"] = "hidden"
+        body["max_tokens"] = 400
     req = urllib.request.Request(
         url,
         data=json.dumps(body).encode("utf-8"),
-        headers={"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"},
+        # Kendi adımızla tanıtıyoruz: bazı sağlayıcılar (Groq) varsayılan "Python-urllib"
+        # adını bot sanıp 403 ile engelliyor.
+        headers={"Authorization": f"Bearer {api_key}", "Content-Type": "application/json",
+                 "User-Agent": USER_AGENT},
         method="POST",
     )
     try:

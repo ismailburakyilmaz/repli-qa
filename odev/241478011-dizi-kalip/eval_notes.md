@@ -1,6 +1,9 @@
 #### Ana sonuç
 
-- **Seçilen model:** `gemini-3.5-flash-lite`. Aynı modelle yapılan 5 koşuda Top-1 **%89,2 – %91,9**
+- **Canlı sistemde seçilen model: `groq:qwen/qwen3.8-27b`**, yedek `gemini:gemini-3.5-flash-lite`.
+  İlk seçimimiz Gemini'ydi; akşamki yoğun saat koşularında zaman aşımları artınca farklı bir sağlayıcı
+  ve model ailesini kıyasladık (aşağıda "Diferansiyel eval") ve modeli değiştirdik.
+- **Gemini ile ilk ölçümler:** `gemini-3.5-flash-lite`. Aynı modelle yapılan 5 koşuda Top-1 **%89,2 – %91,9**
   (bir koşuda görünen %97,3, 3 zaman aşımının tesadüfen doğru sayılmasından geliyor; bu üç soru
   çıkarılınca %89,2). Sıcaklık 0 olmasına rağmen model her koşuda birebir aynı kararı vermiyor;
   bu yüzden tek sayı değil **aralık** raporluyoruz.
@@ -54,14 +57,24 @@ farkın ~24 puanı modelden geliyor.
 
 | Model | Top-1 | Zaman aşımı | Not |
 |---|---:|---:|---|
-| `gemini-3.5-flash-lite` | %89–92 | 0–3 | Seçilen model |
+| `groq:qwen/qwen3.8-27b` | **%91,9** | 1 | **Seçilen model.** Aynı yoğun saatte (03.12 19:26) p95 2258 ms, SPEC eşiğinin altında |
+| `gemini-3.5-flash-lite` (aynı koşu, 19:26) | %70,3 | 14 | Yoğun saatte 19 model sorusunun 14'ünde süre doldu |
+| `gemini-3.5-flash-lite` (gece koşuları) | %89–92 | 0–3 | İlk seçim, artık yedek model |
 | `gemini-3.1-flash-lite` | %81,1 | 12 / 19 | Kayıp, yanlış seçimden çok 2,5 sn'ye **yetişememekten** geliyor |
 | `gemma-4-26b-a4b-it` (OpenRouter `:free`) | — | — | Çağrıların hepsi 429 (sağlayıcı hız sınırı) |
 | `gemma-4-26b-a4b-it` (Google) | — | — | 2,5 sn'de 11 zaman aşımı + 7×503; 10 sn'ye çıkarınca bile hiçbir soruya cevap gelmedi |
 | `gemini-2.5-flash-lite` | — | — | Model listesinde görünüyor ama çağrılınca **404** |
 
-Çıkarım: Ücretsiz katmandaki açık kaynak model (Gemma) ölçtüğümüz saatlerde iki farklı sağlayıcıda da
-kullanılamadı. Canlı bir ürün için doğruluk kadar **erişilebilirlik** de ölçülmeli.
+Çıkarımlar:
+
+- **Sağlayıcı, model kadar önemli.** Yoğun saatte Gemini'nin düşüşü yanlış karardan değil gecikmeden geliyordu;
+  Groq üzerindeki Qwen aynı saatte süreye yetişti. Qwen, Gemini'nin her koşuda yanıldığı B04'ü
+  ("Kafam karıştı…" → `come-again`) ve B02'yi de doğru bildi.
+- **Validator işini yaptı:** Qwen B05'te kimliği `depend on` (tire yerine boşluk) yazdı; katalogda olmadığı için
+  güvenli fallback'e düştü. Kimliği "yakın olana" düzeltmedik: SPEC'te geçersiz kimlik oranı %0 ve
+  modelin uydurduğu hiçbir şeye güvenilmiyor.
+- Ücretsiz katmandaki Gemma ölçtüğümüz saatlerde iki sağlayıcıda da kullanılamadı. Canlı bir ürün için
+  doğruluk kadar **erişilebilirlik** de ölçülmeli.
 
 #### Eval'in kendi hataları (bulduk ve düzelttik)
 

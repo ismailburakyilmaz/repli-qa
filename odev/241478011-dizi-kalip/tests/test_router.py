@@ -318,6 +318,7 @@ class TestProviders(unittest.TestCase):
         self.assertEqual(llm.split_model("gemini:gemini-2.5-flash"), ("gemini", "gemini-2.5-flash"))
         self.assertEqual(llm.split_model("openrouter:qwen/x:free"), ("openrouter", "qwen/x:free"))
         self.assertEqual(llm.split_model("qwen/x:free"), ("openrouter", "qwen/x:free"))
+        self.assertEqual(llm.split_model("groq:llama-3.1-8b-instant"), ("groq", "llama-3.1-8b-instant"))
 
     def test_gemma_gets_single_user_message(self):
         msgs = llm.build_messages("gemma-4-26b-a4b-it", "TALIMAT", "merhaba")
@@ -326,6 +327,10 @@ class TestProviders(unittest.TestCase):
         self.assertIn("<kullanici>merhaba</kullanici>", msgs[0]["content"])
         msgs = llm.build_messages("gemini-3.5-flash-lite", "TALIMAT", "merhaba")
         self.assertEqual([m["role"] for m in msgs], ["system", "user"])
+
+    def test_parse_json_skips_think_block(self):
+        out = llm.parse_json('<think>{"clip_id": "yanlis"} hmm</think>{"clip_id": "never-mind", "confidence": 0.9}')
+        self.assertEqual(out["clip_id"], "never-mind")
 
     def test_missing_key_is_a_clean_fallback(self):
         import os
