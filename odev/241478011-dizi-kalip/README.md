@@ -6,7 +6,7 @@ kendi (bozuk) İngilizcenle yazarsın; JEV System One tarzı hibrit bir router k
 kalıbı **seçer** ve o kalıbın dizilerde gerçekten söylendiği sahneyi oynatır. Sonra boşluk doldurma
 sorusuyla kalıbı pekiştirirsin.
 
-- **Canlı demo:** `TODO: https://....vercel.app`
+- **Canlı demo:** https://repli-qa-241478011-dizi-kalip.vercel.app
 - **Demo video (60–90 sn):** `TODO: link`
 - **Sözleşme ve kabul eşikleri:** [`SPEC.md`](SPEC.md) · **Ölçüm:** [`eval_report.md`](eval_report.md)
 

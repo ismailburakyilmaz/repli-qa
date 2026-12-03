@@ -314,6 +314,7 @@ function loadYouGlish() {
 }
 // YouGlish betiği yüklenince bu fonksiyonu kendisi çağırır
 window.onYouglishAPIReady = function () {
+  $("yg-wrap").innerHTML = "";   // "yükleniyor…" yazısını kaldır
   const box = document.createElement("div"); box.id = "yg-widget"; $("yg-wrap").appendChild(box);
   ygWidget = new YG.Widget("yg-widget", {
     components: 4 + 8 + 16 + 64,   // başlık + altyazı + hız + kontrol düğmeleri
