@@ -450,7 +450,9 @@ function sparks(x, y) {
 
 // ---------- Oynatıcı ----------
 function stopPlayer() {
-  const f = $("screen").querySelector("iframe"); if (f) f.remove();
+  // Sadece elle eklenen YouTube sahnesini sil; YouGlish'in kendi oynatıcısı (#yg-wrap içinde) kalmalı.
+  // (İlk sürümde tüm iframe'ler siliniyordu ve ikinci sorudan sonra video gelmiyordu.)
+  const f = $("screen").querySelector(":scope > iframe"); if (f) f.remove();
   if (ygWidget && ygReady) { try { ygWidget.pause(); } catch (e) {} }
   $("yg-wrap").style.display = "none";
   $("ygctl").classList.remove("on");
