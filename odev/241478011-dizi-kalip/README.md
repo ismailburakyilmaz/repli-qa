@@ -3,7 +3,8 @@
 Türk öğrenciler İngilizce konuşurken aklındaki Türkçe cümleyi kelime kelime çevirir:
 "Kafam çok dolu" → *"My head is very full"*. **Dizi Kalıp**'a söylemek istediğini Türkçe ya da
 kendi (bozuk) İngilizcenle yazarsın; JEV System One tarzı hibrit bir router kapalı katalogdan doğru
-kalıbı **seçer** ve o kalıbın dizilerde gerçekten söylendiği sahneyi oynatır. Sonra boşluk doldurma
+kalıbı **seçer** ve o kalıbın gerçekten söylendiği kısa bir sahneyi oynatır (elle seçilmiş dizi sahnesi
+ya da YouGlish ile gerçek bir konuşma videosundan sadece o cümle). Sonra boşluk doldurma
 sorusuyla kalıbı pekiştirirsin.
 
 - **Canlı demo:** https://repli-qa-241478011-dizi-kalip.vercel.app

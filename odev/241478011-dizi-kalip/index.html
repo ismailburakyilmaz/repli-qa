@@ -162,14 +162,14 @@
 <header>
   <div class="logo" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
   <h1>Dizi <span>Kalıp</span></h1>
-  <p>Söylemek istediğini Türkçe ya da kendi İngilizcenle yaz, dizilerde nasıl dendiğini izle.</p>
+  <p>Söylemek istediğini Türkçe ya da kendi İngilizcenle yaz, gerçek konuşmalarda nasıl dendiğini izle.</p>
 </header>
 
 <main>
   <section id="chat">
     <div id="log">
       <div class="msg bot">Selam! 👋 Aklındaki cümleyi <b>Türkçe</b> ya da kelime kelime çevirdiğin
-        <b>İngilizceyle</b> yaz. Ben de o kalıbın dizilerde gerçekten nasıl söylendiğini göstereyim.
+        <b>İngilizceyle</b> yaz. Ben de o kalıbın dizilerde ve gerçek konuşmalarda nasıl söylendiğini göstereyim.
         <div class="sub">Ne yazacağını bilmiyorsan aşağıdan birine tıkla.</div></div>
     </div>
     <form id="form" autocomplete="off">
@@ -380,7 +380,7 @@ function show(res, roundTrip) {
     nextSuggestions();
     return;
   }
-  say(`Dizilerde böyle derler: <b>${esc(clip.phrase_en)}</b>`, "bot");
+  say(`Anadili İngilizce olanlar böyle der: <b>${esc(clip.phrase_en)}</b>`, "bot");
   renderCard(clip, res, roundTrip, res.alternatives.map(id => catalog[id]).filter(Boolean), false);
   play(clip);
   nextSuggestions(clip.clip_id);

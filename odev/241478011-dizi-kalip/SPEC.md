@@ -9,8 +9,9 @@
 Kalıbı aramazlar, çünkü var olduğunu bilmezler.
 
 **Çözüm:** Kullanıcı söylemek istediğini **Türkçe** ya da **kendi bozuk İngilizcesiyle** yazar.
-Router kapalı katalogdan doğru kalıbı seçer ve kalıbın **bilinen bir dizide (Friends, The Office,
-Brooklyn Nine-Nine, HIMYM…) gerçekten söylendiği sahneyi** oynatır. Ardından kısa bir boşluk
+Router kapalı katalogdan doğru kalıbı seçer ve kalıbın **gerçekten söylendiği kısa bir sahneyi** oynatır:
+elle seçilmiş bir dizi sahnesi (Friends, The Office…) varsa o, yoksa YouGlish'in bulduğu gerçek bir konuşma
+videosundan yalnızca kalıbın geçtiği cümle (cümle bitince video durur). Ardından kısa bir boşluk
 doldurma sorusuyla kalıp pekiştirilir.
 
 Router **metin üretmez, seçer.** Kapsam dışındaki her şey güvenli fallback klibine gider.
