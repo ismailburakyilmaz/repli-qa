@@ -226,7 +226,8 @@ let current = null;        // ekrandaki klip
 let lastQuery = "";        // "Tekrar dene" için
 const asked = new Set();   // sorulanlar: önerilerde tekrar etmesin
 const shown = new Set();   // gösterilmiş öneriler
-let ygWidget = null, ygReady = false, ygPending = null;
+let ygWidget = null, ygReady = false, ygPending = null, ygCap = null;
+const MAX_CLIP_MS = 8000;  // bir sahne en fazla bu kadar oynar
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -498,7 +499,12 @@ window.onYouglishAPIReady = function () {
     backgroundColor: "#1f1a17", titleColor: "#f3ece4", captionColor: "#f5b83d", textColor: "#a8998b",
     events: {
       // Kalıbın geçtiği cümle bitince dur: tüm video değil, sadece o an (3–6 sn)
-      onCaptionConsumed: () => { try { ygWidget.pause(); } catch (e) {} },
+      onCaptionConsumed: () => { clearTimeout(ygCap); try { ygWidget.pause(); } catch (e) {} },
+      // Altyazı satırı uzunsa video uzayıp gitmesin: oynamaya başladıktan en fazla 8 sn sonra dur
+      onPlayerStateChange: (e) => {
+        if (e.state === 1) { clearTimeout(ygCap); ygCap = setTimeout(() => { try { ygWidget.pause(); } catch (x) {} }, MAX_CLIP_MS); }
+        else if (e.state === 0 || e.state === 2) clearTimeout(ygCap);
+      },
       onFetchDone: (e) => {
         if (e.totalResult) return;
         $("yg-wrap").style.display = "none";
