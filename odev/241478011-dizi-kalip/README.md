@@ -8,7 +8,7 @@ ya da YouGlish ile gerçek bir konuşma videosundan sadece o cümle). Sonra boş
 sorusuyla kalıbı pekiştirirsin.
 
 - **Canlı demo:** https://repli-qa-241478011-dizi-kalip.vercel.app
-- **Demo video (60–90 sn):** `TODO: link`
+- **Demo video (60–90 sn):** https://youtu.be/3qMTsqom9Pk
 - **Sözleşme ve kabul eşikleri:** [`SPEC.md`](SPEC.md) · **Ölçüm:** [`eval_report.md`](eval_report.md)
 
 ## Kurulum (3 komut)
@@ -73,7 +73,8 @@ ders kaydının özeti için Claude Meetings.
 
 **Ajanı nerede kullandım:** Kodun büyük kısmını, testleri ve eval koşucusunu ajan yazdı. Fikri, alanı ve
 model kıyaslarını tartışarak birlikte belirledik. Eval'leri kendi bilgisayarımda kendim çalıştırdım,
-sonuçlarına bakıp sonraki adıma birlikte karar verdik.
+sonuçlarına bakıp sonraki adıma birlikte karar verdik. Demo videosunun ekran kaydını ben aldım;
+kurgusu (kesme, açıklama yazıları, başlık ve kapanış kartı) ajanla yapıldı.
 
 **Ajanın hatalarını ve eksiklerini nerede yakaladım:**
 
@@ -88,6 +89,10 @@ sonuçlarına bakıp sonraki adıma birlikte karar verdik.
   Aynı aileden daha düşük bir modelle kıyaslamak yerine Groq gibi farklı sağlayıcı ve model ailelerini
   denemenin daha anlamlı olacağını söyledim. Groq'taki Qwen3, aynı yoğun saatte Gemini'nin %70'ine karşı
   %92 aldı ve süreye yetişti; bu yüzden canlı sistemin ana modeli Qwen oldu, Gemini yedekte kaldı.
+- **Demo kaydı:** Videoyu kaydederken ilk sahneden sonraki soruların hiçbirinde video gelmediğini fark ettim.
+  Sebebi ajanın yazdığı oynatıcı kodundaki bir hataydı: yeni sahneye geçerken sayfadaki bütün video
+  çerçevelerini, YouGlish oynatıcısını da siliyordu. Ajanın kendi testleri her soruyu tek tek denediği için
+  bunu yakalamamıştı; art arda soru sorma senaryosuyla düzeltildi ve canlıda doğrulandı.
 - **Ajanın kendi hataları:** Test ve eval sayesinde ortaya çıktılar. Türkçe ekler yüzünden "talimat"
   kelimesi "TALİMATLARI" içinde yakalanmıyordu (birim testi yakaladı). Eval ilk hâlinde sağlayıcı hız
   sınırını (429) modelin yanlışı sayıyordu ve bir metrik hiç cevap vermeyen Gemma'yı %86 doğru gösteriyordu.
